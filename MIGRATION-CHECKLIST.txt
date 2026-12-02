@@ -1,0 +1,20 @@
+PSC DASHBOARD MIGRATION CHECKLIST
+
+[ ] 1. हालको Dashboard को JSON Backup डाउनलोड
+[ ] 2. Attachments सहित backup आवश्यक छ/छैन निर्णय
+[ ] 3. Backup दुई सुरक्षित स्थानमा राखियो
+[ ] 4. Supabase Project सिर्जना
+[ ] 5. public-config.js मा URL + anon/publishable key मात्र राखियो
+[ ] 6. supabase-schema.sql चलाइयो
+[ ] 7. Supabase Auth redirect URL मा GitHub Pages URL थपियो
+[ ] 8. सबै फाइल GitHub repository root मा राखियो
+[ ] 9. GitHub Pages HTTPS मा प्रकाशित
+[ ] 10. नयाँ Dashboard मा पुरानो JSON Backup import
+[ ] 11. Cloud Sync email login सफल
+[ ] 12. Local → Cloud upload सफल
+[ ] 13. Cloud backup timestamp देखियो
+[ ] 14. Desktop Install सफल
+[ ] 15. Apple Safari Add to Home Screen सफल
+[ ] 16. दोस्रो उपकरणमा Cloud restore परीक्षण
+[ ] 17. विषय, नोट, पात्रो, लक्ष्य र attachments नमुना जाँच
+[ ] 18. अर्को JSON Backup सुरक्षित राखियो
