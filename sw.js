@@ -1,7 +1,7 @@
 const CACHE_PREFIX = 'psc-study-shell-';
 const CACHE_VERSION = 'v2';
 const CACHE = CACHE_PREFIX + CACHE_VERSION;
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './public-config.js', './cloud-sync.js'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './public-config.js', './cloud-sync.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
 });
