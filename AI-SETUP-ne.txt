@@ -2,18 +2,20 @@
 
 १) Supabase SQL Editor मा supabase-ai-schema.sql को पूरा SQL Run गर्नुहोस्।
 
-२) Supabase CLI बाट:
+२) Supabase Dashboard → Edge Functions → Secrets मा यी दुई secret थप्नुहोस्:
+OPENAI_API_KEY = तपाईंको OpenAI API project key
+OPENAI_MODEL = gpt-4.1-mini
+
+SUPABASE_URL, SUPABASE_PUBLISHABLE_KEYS र SUPABASE_SECRET_KEYS Supabase ले Edge Function लाई स्वतः उपलब्ध गराउँछ; तिनलाई नयाँ secret का रूपमा थप्नु पर्दैन। OpenAI key GitHub वा Browser मा नराख्नुहोस्।
+
+३) Edge Function deploy गर्न repository को स्थानीय copy मा Supabase CLI प्रयोग गर्नुहोस्:
 supabase login
 supabase link --project-ref wjnfdzvogoekwwszhnps
-supabase secrets set OPENAI_API_KEY=YOUR_OPENAI_API_KEY
-supabase secrets set SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
-supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_SECRET
-supabase secrets set OPENAI_MODEL=gpt-4.1-mini
-supabase functions deploy psc-ai-assistant --no-verify-jwt
+supabase functions deploy psc-ai-assistant --no-verify-jwt --use-api
 
-SUPABASE_URL स्वतः उपलब्ध हुन्छ। Secrets Dashboard → Edge Functions → Secrets बाट पनि सेट गर्न सकिन्छ। OpenAI key र service role secret GitHub/Browser मा नराख्नुहोस्। Function ले user JWT आफैँ verify गर्छ, त्यसैले --no-verify-jwt प्रयोग हुन्छ।
-
-३) Authentication → URL Configuration मा Site URL र Redirect URL:
+४) Authentication → URL Configuration मा Site URL र Redirect URL:
 https://ntghimire-cloud.github.io/PSC-Learning-Platform/
 
-४) Learning Platform → Cloud Sync Login → ✨ AI अध्ययन सहायक। प्रति प्रयोगकर्ता सीमा: १५ अनुरोध/घण्टा, ६०/२४ घण्टा; १८,००० अक्षर/अनुरोध। API शुल्क लाग्न सक्छ। AI परिणाम Copy गरी विषय Edit क्षेत्रमा Paste र Save गर्नुहोस्। तथ्य आधिकारिक स्रोतबाट जाँच्नुहोस्।
+५) Learning Platform → Cloud Sync Login → ✨ AI अध्ययन सहायक। सीमा: १५ अनुरोध/घण्टा, ६०/२४ घण्टा, प्रति अनुरोध १८,००० अक्षर। AI API प्रयोगमा शुल्क लाग्न सक्छ। AI परिणाम Copy गरी विषय Edit क्षेत्रमा Paste र Save गर्नुहोस्। तथ्य आधिकारिक स्रोतबाट जाँच्नुहोस्।
+
+नोट: OpenAI API key र billing व्यवस्थापन वयस्क/अभिभावकको जिम्मेवारीमा राख्नुहोस्।
