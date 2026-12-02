@@ -1,0 +1,19 @@
+सुरक्षित PSC AI Assistant — Setup
+
+१) Supabase SQL Editor मा supabase-ai-schema.sql को पूरा SQL Run गर्नुहोस्।
+
+२) Supabase CLI बाट:
+supabase login
+supabase link --project-ref wjnfdzvogoekwwszhnps
+supabase secrets set OPENAI_API_KEY=YOUR_OPENAI_API_KEY
+supabase secrets set SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_SECRET
+supabase secrets set OPENAI_MODEL=gpt-4.1-mini
+supabase functions deploy psc-ai-assistant --no-verify-jwt
+
+SUPABASE_URL स्वतः उपलब्ध हुन्छ। Secrets Dashboard → Edge Functions → Secrets बाट पनि सेट गर्न सकिन्छ। OpenAI key र service role secret GitHub/Browser मा नराख्नुहोस्। Function ले user JWT आफैँ verify गर्छ, त्यसैले --no-verify-jwt प्रयोग हुन्छ।
+
+३) Authentication → URL Configuration मा Site URL र Redirect URL:
+https://ntghimire-cloud.github.io/PSC-Learning-Platform/
+
+४) Learning Platform → Cloud Sync Login → ✨ AI अध्ययन सहायक। प्रति प्रयोगकर्ता सीमा: १५ अनुरोध/घण्टा, ६०/२४ घण्टा; १८,००० अक्षर/अनुरोध। API शुल्क लाग्न सक्छ। AI परिणाम Copy गरी विषय Edit क्षेत्रमा Paste र Save गर्नुहोस्। तथ्य आधिकारिक स्रोतबाट जाँच्नुहोस्।
