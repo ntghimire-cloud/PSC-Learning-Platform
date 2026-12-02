@@ -1,5 +1,11 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const URL=Deno.env.get("SUPABASE_URL")!,ANON=Deno.env.get("SUPABASE_ANON_KEY")!,SERVICE=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,OPENAI=Deno.env.get("OPENAI_API_KEY")!,MODEL=Deno.env.get("OPENAI_MODEL")||"gpt-4.1-mini";
+const URL=Deno.env.get("SUPABASE_URL")!;
+const PUB_KEYS=JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")||"{}");
+const SEC_KEYS=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}");
+const ANON=PUB_KEYS.default||Deno.env.get("SUPABASE_ANON_KEY")||"";
+const SERVICE=SEC_KEYS.default||Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
+const OPENAI=Deno.env.get("OPENAI_API_KEY")!;
+const MODEL=Deno.env.get("OPENAI_MODEL")||"gpt-4.1-mini";
 const ORIGINS=new Set(["https://ntghimire-cloud.github.io","http://localhost:5500","http://127.0.0.1:5500"]);
 const TASK:Record<string,string>={rewrite:"मूल आशय नबिगारी नेपाली लोकसेवा परीक्षाको विश्लेषणात्मक भाषामा पुनर्लेखन गर्नुहोस्।",proofread:"नेपाली हिज्जे, व्याकरण र वाक्य संरचना सुधार्नुहोस्; मूल अर्थ नबदल्नुहोस्।",simplify:"सामग्रीलाई सरल र स्पष्ट नेपालीमा व्याख्या गर्नुहोस्।",expand:"अवधारणा, कारण, प्रभाव, चुनौती र सुधारका पक्षबाट विस्तार गर्नुहोस्; तथ्य/कानुनी दफा नबनाउनुहोस्।",summarize:"मुख्य तर्क र निष्कर्ष नछुटाई संरचित सारांश बनाउनुहोस्।",memory_note:"एक पृष्ठको परीक्षामुखी Memory Note बनाउनुहोस्: शीर्षक, मुख्य बुँदा, सूत्र र निष्कर्ष।",questions:"सामग्रीमा आधारित सहसचिव/उपसचिव स्तरका १०, १५ र २५ अङ्कका सम्भावित प्रश्न बनाउनुहोस्।",answer_outline:"लोकसेवा उत्तर रूपरेखा बनाउनुहोस्: प्रवेश, विश्लेषण, नेपाल सन्दर्भ, चुनौती, सुधार/कार्यान्वयन र निष्कर्ष।",evaluate:"उत्तरलाई १०० मा मूल्याङ्कन गर्नुहोस्; विषयवस्तु, विश्लेषण, नेपाल सन्दर्भ, संरचना, प्रमाण, समाधान र प्रस्तुति जाँचेर सुधार सुझाव दिनुहोस्।"};
 const cors=(o:string|null)=>({"Access-Control-Allow-Origin":o||"null","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"});
