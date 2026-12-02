@@ -3,6 +3,6 @@
  * service_role key कहिल्यै browser मा नराख्नुहोस्।
  */
 window.PSC_SUPABASE_CONFIG = {
-  url: 'https://YOUR_PROJECT_REF.supabase.co',
-  anonKey: 'YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY'
+  url: "https://wjnfdzvogoekwwszhnps.supabase.co",
+  anonKey: "sb_publishable_iobz8OPYJtIGEsqSSPHNBw_YEVB3tSB"
 };
