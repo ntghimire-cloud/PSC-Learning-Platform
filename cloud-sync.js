@@ -19,6 +19,7 @@
   #psc-cloud small{color:#5d5d70}#psc-cloud .danger{color:#9a2d24}#psc-cloud[hidden]{display:none}
   `;
   const css = document.createElement('style'); css.textContent = style; document.head.append(css);
+  const studyLoader = document.createElement('script'); studyLoader.src = './upasachiv-study.js'; studyLoader.defer = true; document.head.append(studyLoader);
   const root = document.createElement('div'); root.id = 'psc-cloud';
   root.innerHTML = `<details><summary>☁️ Cloud Sync <span id="psc-cloud-dot">●</span></summary><div class="body">
     <div class="status" id="psc-cloud-status">${ready ? 'Supabase configuration भेटियो।' : 'पहिले public-config.js मा Supabase Project URL र anon key राख्नुहोस्।'}</div>
