@@ -36,6 +36,8 @@
   if (!ready) { showAuth(false); return; }
   if (!window.supabase || !window.supabase.createClient) { status('Supabase SDK लोड भएन। इन्टरनेट जाँच्नुहोस्।'); return; }
   client = window.supabase.createClient(CFG.url, CFG.anonKey, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
+  window.PSC_SUPABASE_CLIENT = client;
+  const aiLoader = document.createElement('script'); aiLoader.src = './ai-assistant.js'; document.head.append(aiLoader);
 
   const openDB = () => new Promise((resolve,reject)=>{const r=indexedDB.open('mero-dashboard',3);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
   const req = r => new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
