@@ -24,7 +24,7 @@
     <div class="us-card"><b>आजको पाठ — प्रथम पत्र १.१</b><br>संविधान, संवैधानिक विकास र समीक्षा<br><span class="us-muted">फ्रेम: संविधानको सफलताका ५ आयाम · प्राथमिकता A</span>
       <div class="us-actions" style="margin-top:8px"><button id="psc-us-open-topic">Dashboard मा पाठ खोल्नुहोस्</button><button id="psc-us-revision" class="alt">पुनरावृत्ति</button></div>
     </div>
-    <div class="us-tabs"><button id="psc-us-study" aria-pressed="true">अध्ययन</button><button id="psc-us-revise" class="alt" aria-pressed="false">पुनरावृत्ति</button><button id="psc-us-hide" class="alt" aria-pressed="false">उत्तर लुकाउने</button></div>
+    <div class="us-tabs"><button id="psc-us-study" aria-pressed="true">अध्ययन</button><button id="psc-us-revise" class="alt" aria-pressed="false">पुनरावृत्ति</button><button id="psc-us-hide" class="alt" aria-pressed="false">स्मरण संकेत लुकाउने</button></div>
     <div id="psc-us-topic-tools" class="us-card"><b>आजको स्मरण खाका</b><div>वैधता/स्वीकार्यता → शासकीय स्थिरता → मौलिक हक → संघीयता/समावेशिता → लचकता/संशोधन</div>
       <p class="us-muted">पाठ पढेपछि स्क्रिन नहेरी पाँच आयाम, संवैधानिक विकासक्रम र धारा २७४ सम्झनुहोस्।</p>
     </div>
@@ -32,7 +32,7 @@
     <div id="psc-us-count" class="us-muted">Dashboard का पाठहरू लोड हुँदैछन्…</div>
     <div class="us-progress"><i id="psc-us-bar"></i></div>
     <div id="psc-us-days"></div>
-    <p class="us-muted">ट्र्याकरले Dashboard को उपसचिव पाठ्यक्रमका अन्तिम विषयहरू मात्र लिन्छ। प्रगति यही उपकरणको browser मा सुरक्षित हुन्छ।</p>
+    <p class="us-muted">यस Dashboard मा उपसचिवका १३५ अन्तिम पाठ छन्; ७ दिनमा औसत १९–२० पाठ/दिन पर्छ। प्रगति यही उपकरणको browser मा सुरक्षित हुन्छ।</p>
   `;
   document.body.append(launch,panel);
   const $=id=>document.getElementById(id);
