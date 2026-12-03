@@ -78,4 +78,81 @@
   launch.addEventListener('click',()=>{if(!panel.hidden)load();});
   $('psc-us-study').click();
   load();
+
+  // सुरक्षित माइग्रेशन: प्रथम पत्र–खण्ड १ का पूरक सामग्री पुरानो IndexedDB मेटाईनबिना अद्यावधिक गर्ने।
+  function refreshFirstSectionPacks(){
+    if(window.__PSC_SECTION_REFRESH_V1__)return;
+    window.__PSC_SECTION_REFRESH_V1__=true;
+    const seedEl=document.getElementById('seed');if(!seedEl)return;
+    let seed;try{seed=JSON.parse(seedEl.textContent)}catch(e){return}
+    const wanted=new Set(['fed-14','fed-15','fed-15kh','fed-16']);
+    const patches=(seed.patches||[]).filter(p=>wanted.has(p.key)&&p.sec);
+    if(!patches.length||!window.indexedDB)return;
+    const req=indexedDB.open('mero-dashboard',3);
+    req.onerror=()=>{};
+    req.onsuccess=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains('nodes')||!db.objectStoreNames.contains('meta')){db.close();return}
+      let changed=false,reloaded=false;
+      const tx=db.transaction(['nodes','meta'],'readwrite');
+      const ns=tx.objectStore('nodes'),ms=tx.objectStore('meta');
+      const nr=ns.getAll(),mr=ms.get('meta');
+      let all=null,meta=null;
+      function removeDivBlock(h,at){
+        let p=at,depth=0,end=-1;
+        while(p<h.length){
+          const a=h.indexOf('<div',p),b=h.indexOf('</div>',p);
+          if(a>=0&&(b<0||a<b)){depth++;const gt=h.indexOf('>',a);if(gt<0)break;p=gt+1}
+          else if(b>=0){depth--;p=b+6;if(depth===0){end=p;break}}
+          else break;
+        }
+        return end>at?h.slice(0,at)+h.slice(end):h;
+      }
+      function addOrReplace(h,k,v,marker){
+        let i=h.indexOf('<h3 class="s '+k+'"'),start=i<0?0:i;
+        let end=i<0?h.length:h.indexOf('<h3',i+5);if(end<0)end=h.length;
+        const label='<p class="tlbl">📌 तालिम सामग्रीबाट थपिएको</p>';
+        const labelAt=h.indexOf(label,start);
+        if(labelAt>=0&&labelAt<end){
+          const blockAt=h.lastIndexOf('<div class="tadd"',labelAt);
+          if(blockAt>=start)h=removeDivBlock(h,blockAt);
+        }
+        if(h.includes(v))return h;
+        const box='<div class="tadd" data-patch="'+marker+':'+k+'">'+label+v+'</div>';
+        i=h.indexOf('<h3 class="s '+k+'"');
+        if(k==='s6'||i<0)return h+box;
+        let j=h.indexOf('<h3',i+5);if(j<0)return h+box;
+        return h.slice(0,j)+box+h.slice(j);
+      }
+      function apply(){
+        if(!all||meta===null)return;
+        meta.packs=Array.isArray(meta.packs)?meta.packs:[];
+        const byId={},parent={};all.forEach(n=>byId[n.id]=n);
+        all.forEach(n=>(n.ch||[]).forEach(c=>parent[c]=n.id));
+        function under(id,prefix){
+          let x=parent[id],guard=0;
+          while(x&&guard++<all.length){if(byId[x]&&String(byId[x].t||'').startsWith(prefix))return true;x=parent[x]}
+          return false;
+        }
+        patches.forEach(pt=>{
+          const marker=pt.key+'-refresh-v1';if(meta.packs.includes(marker))return;
+          const n=all.find(x=>x.t&&x.t.startsWith(pt.find)&&x.h!=null&&under(x.id,pt.under));
+          if(!n)return;
+          let h=n.h;
+          Object.entries(pt.sec).forEach(([k,v])=>{h=addOrReplace(h,k,v,marker)});
+          if(h!==n.h){n.h=h;ns.put(n)}
+          meta.packs.push(marker);changed=true;
+        });
+        if(changed){meta.edits=(meta.edits||0)+1;ms.put(meta,'meta')}
+      }
+      nr.onsuccess=()=>{all=nr.result;apply()};
+      mr.onsuccess=()=>{meta=mr.result||{};apply()};
+      tx.oncomplete=()=>{
+        db.close();
+        if(changed&&!reloaded){reloaded=true;setTimeout(()=>location.reload(),250)}
+      };
+      tx.onerror=()=>db.close();
+    };
+  }
+  setTimeout(refreshFirstSectionPacks,1200);
 })();
