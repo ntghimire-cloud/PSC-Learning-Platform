@@ -16,7 +16,7 @@ async function withContentOps(response) {
   const existing = new Set((seed.ops || []).map(op => op.key));
   seed.ops = (seed.ops || []).concat((extra.ops || []).filter(op => !existing.has(op.key)));
   seed.ver = Math.max(Number(seed.ver || 0), Number(extra.ver || 0));
-  const injected = JSON.stringify(seed).replace(/<\\//g, '<\\\\/');
+  const injected = JSON.stringify(seed).replace(/<\//g, '<\\/');
   const output = html.slice(0, start + marker.length) + injected + html.slice(end);
   const headers = new Headers(response.headers);
   headers.delete('content-length');
