@@ -156,3 +156,6 @@
   }
   setTimeout(refreshFirstSectionPacks,1200);
 })();
+
+/* Load the one-time first-paper note migration without replacing the main dashboard. */
+(()=>{const s=document.createElement('script');s.src='./upasachiv-note-integration.js?v=1';s.defer=true;document.head.appendChild(s)})();
