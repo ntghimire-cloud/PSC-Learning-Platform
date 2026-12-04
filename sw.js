@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'psc-study-shell-';
-const CACHE_VERSION='v7';
+const CACHE_VERSION='v8';
 const CACHE = CACHE_PREFIX + CACHE_VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './public-config.js', './cloud-sync.js', './ai-assistant.js', './upasachiv-study.js', './upasachiv-note-integration.js'];
 self.addEventListener('install', event => {
