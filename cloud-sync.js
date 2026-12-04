@@ -109,4 +109,4 @@
   window.addEventListener('psc-local-change',()=>{if(!user||busy)return;clearTimeout(localTimer);localTimer=setTimeout(()=>status('स्थानीय डाटा परिवर्तन भयो। Sync जाँच गरेर सुरक्षित रूपमा Cloud मा पठाउनुहोस्।'),2500)});
 })();
 /* Load the one-time first-paper note migration after the dashboard has initialized. */
-(()=>{const s=document.createElement('script');s.src='./upasachiv-note-integration.js?v=1';s.defer=true;document.head.appendChild(s)})();
+(()=>{const s=document.createElement('script');s.src='./upasachiv-note-integration.js?v=2';s.defer=true;document.head.appendChild(s)})();
