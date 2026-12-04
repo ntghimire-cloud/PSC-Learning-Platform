@@ -19,7 +19,7 @@
   #psc-cloud small{color:#5d5d70}#psc-cloud .danger{color:#9a2d24}#psc-cloud[hidden]{display:none}
   `;
   const css = document.createElement('style'); css.textContent = style; document.head.append(css);
-  const studyLoader = document.createElement('script'); studyLoader.src = './upasachiv-study.js'; studyLoader.defer = true; document.head.append(studyLoader);
+  /* ७-दिने अध्ययन सहायक हटाइयो (फेरि चाहिए यो लाइन फर्काउनुहोस्): ./upasachiv-study.js */
   const root = document.createElement('div'); root.id = 'psc-cloud';
   root.innerHTML = `<details><summary>☁️ Cloud Sync <span id="psc-cloud-dot">●</span></summary><div class="body">
     <div class="status" id="psc-cloud-status">${ready ? 'Supabase configuration भेटियो।' : 'पहिले public-config.js मा Supabase Project URL र anon key राख्नुहोस्।'}</div>
@@ -38,7 +38,7 @@
   if (!window.supabase || !window.supabase.createClient) { status('Supabase SDK लोड भएन। इन्टरनेट जाँच्नुहोस्।'); return; }
   client = window.supabase.createClient(CFG.url, CFG.anonKey, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
   window.PSC_SUPABASE_CLIENT = client;
-  const aiLoader = document.createElement('script'); aiLoader.src = './ai-assistant.js'; document.head.append(aiLoader);
+  /* PSC AI सहायक हटाइयो (Supabase Edge Function नचलेकाले): ./ai-assistant.js */
 
   const openDB = () => new Promise((resolve,reject)=>{const r=indexedDB.open('mero-dashboard',3);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
   const req = r => new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
