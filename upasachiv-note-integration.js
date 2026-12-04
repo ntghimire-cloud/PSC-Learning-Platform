@@ -7,7 +7,7 @@ const MAP={"psc-note-n180":"n9","psc-note-n181":"n14","psc-note-n182":"n15","psc
 const MARK="psc-upasachiv-pratham-note-v2";
 if(window.__PSC_UPASACHIV_NOTE_PACK_V2__)return;
 window.__PSC_UPASACHIV_NOTE_PACK_V2__=true;
-let attempts=0;
+let attempts=0, didMigrate=false;
 function install(){
  if(!window.indexedDB)return;
  let req;try{req=indexedDB.open('mero-dashboard',3)}catch(e){return}
@@ -31,7 +31,7 @@ function install(){
       root.ch=(root.ch||[]).filter(id=>id!=='psc-note-n178');
       store.put(root);
       PACK.forEach(n=>store.delete(n.id));
-      meta.packs.push(MARK);meta.edits=(meta.edits||0)+1;metas.put(meta,'meta');
+      meta.packs.push(MARK);meta.edits=(meta.edits||0)+1;metas.put(meta,'meta');didMigrate=true;
     };
    };
    ids.forEach(id=>{
@@ -57,7 +57,7 @@ function install(){
    rootRead.onsuccess=()=>{if(!rootRead.result){failed=true;try{tx.abort()}catch(e){}}finish()};
    rootRead.onerror=()=>{failed=true;try{tx.abort()}catch(e){}};
   };
-  tx.oncomplete=()=>{db.close();window.dispatchEvent(new CustomEvent('psc-content-updated',{detail:{pack:MARK}}));location.reload()};
+  tx.oncomplete=()=>{db.close();if(didMigrate){window.dispatchEvent(new CustomEvent('psc-content-updated',{detail:{pack:MARK}}));location.reload()}};
   tx.onerror=()=>{db.close();console.warn('PSC note merge transaction failed')};
   tx.onabort=()=>db.close();
  };
