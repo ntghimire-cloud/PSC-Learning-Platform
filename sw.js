@@ -1,29 +1,7 @@
 const CACHE_PREFIX = 'psc-study-shell-';
-const CACHE_VERSION='v14';
+const CACHE_VERSION='v15';
 const CACHE = CACHE_PREFIX + CACHE_VERSION;
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './public-config.js', './cloud-sync.js', './ai-assistant.js', './upasachiv-study.js', './upasachiv-note-integration.js', './psc-content-ops.json'];
-async function withContentOps(response) {
-  if (!response || !response.ok) return response;
-  const html = await response.text();
-  const opsResponse = await caches.match('./psc-content-ops.json') || await fetch('./psc-content-ops.json');
-  if (!opsResponse || !opsResponse.ok) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
-  const extra = await opsResponse.json();
-  const marker = '<script type="application/json" id="seed">';
-  const start = html.indexOf(marker);
-  const end = start < 0 ? -1 : html.indexOf('</script>', start + marker.length);
-  if (start < 0 || end < 0) return new Response(html, { status: response.status, statusText: response.statusText, headers: response.headers });
-  const seed = JSON.parse(html.slice(start + marker.length, end));
-  const existing = new Set((seed.ops || []).map(op => op.key));
-  seed.ops = (seed.ops || []).concat((extra.ops || []).filter(op => !existing.has(op.key)));
-  seed.ver = Math.max(Number(seed.ver || 0), Number(extra.ver || 0));
-  const injected = JSON.stringify(seed).replace(/<\//g, '<\\/');
-  const output = html.slice(0, start + marker.length) + injected + html.slice(end);
-  const headers = new Headers(response.headers);
-  headers.delete('content-length');
-  headers.delete('content-encoding');
-  headers.set('content-type', 'text/html; charset=utf-8');
-  return new Response(output, { status: response.status, statusText: response.statusText, headers });
-}
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './public-config.js', './cloud-sync.js', './ai-assistant.js', './upasachiv-study.js', './upasachiv-note-integration.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
 });
@@ -44,13 +22,11 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       try {
         const fresh = await fetch(req);
-        const transformed = await withContentOps(fresh);
         const cache = await caches.open(CACHE);
-        await cache.put('./index.html', transformed.clone());
-        return transformed;
+        cache.put('./index.html', fresh.clone());
+        return fresh;
       } catch (_) {
-        const cached = (await caches.match('./index.html')) || (await caches.match('./'));
-        return cached ? withContentOps(cached) : Response.error();
+        return (await caches.match('./index.html')) || (await caches.match('./'));
       }
     })());
     return;
