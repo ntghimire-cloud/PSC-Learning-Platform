@@ -139,6 +139,8 @@ span.tc-r{color:light-dark(#c62828,#ff7b70)}span.tc-b{color:light-dark(#1d4ed8,#
 .tlbl{font:700 13px "Mukta",sans-serif;color:var(--tel);margin:0 0 6px}
 @media print{.tadd{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
+#pexp{display:none}
+@media print{body.pexp-on>*:not(#pexp){display:none!important}body.pexp-on{background:#fff!important}body.pexp-on #pexp{display:block!important;color:#000;background:#fff;max-width:none}#pexp h1,#pexp h2,#pexp h3{break-after:avoid}#pexp h1{font:800 22pt/1.3 "Mukta",sans-serif;margin:0 0 10pt}#pexp h2{font:800 17pt/1.3 "Mukta",sans-serif;margin-top:16pt}#pexp table{break-inside:auto}#pexp tr{break-inside:avoid}}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:99;font:600 18px "Mukta",sans-serif}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -249,6 +251,7 @@ function render(){
  B('➕ उप-शीर्षक',()=>addChild(id));B('✏️ नाम',()=>rename(id));B('↑',()=>move(id,-1),'','माथि सार्नुहोस्');B('↓',()=>move(id,1),'','तल सार्नुहोस्');
  if(n.h!=null){B(n.done?'✅ पढिसकें':'☐ पढिसकें',()=>{n.done=!n.done;changed([id]);render()},n.done?'on':'');B('🔊 सुन्नुहोस्',()=>startTTS());B('📝 सच्याउनुहोस्',()=>startEdit(id))}
  else B('📄 पाठ लेख्नुहोस्',()=>{n.h='';changed([id]);render();startEdit(id)});
+ if(n.h||(n.ch&&n.ch.length)){B('📄 Word मा डाउनलोड',()=>pscxExport(id,'word'),'','यो नोट Word फाइलमा डाउनलोड गर्नुहोस्');B('🖨️ प्रिन्ट / PDF',()=>pscxExport(id,'print'),'','यो नोट प्रिन्ट गर्नुहोस् वा PDF मा सेभ गर्नुहोस्')}
  const nf=filesOf(id).length;B('📎 फाइल'+(nf?' ('+np(nf)+')':''),()=>{const fb=document.querySelector('.files');if(fb)fb.scrollIntoView({behavior:'smooth',block:'center'})});
  if(n.hPrev!=null)B('↶ पुरानो रूप',()=>{if(confirm('तालिम सामग्री थपिनुअघिको रूपमा फर्काउने? (त्यसपछि गरेका सच्याइ पनि हट्छन्)')){n.h=n.hPrev;delete n.hPrev;delete plainCache[id];changed([id]);render()}},'','तालिम सामग्री थपिनुअघिको रूप');
  B('🗑 हटाउनुहोस्',()=>del(id),'danger');main.append(bar);
@@ -578,6 +581,37 @@ function fileBox(host,key){const fs=filesOf(key);const box=document.createElemen
  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files.length)addFiles(key,e.dataTransfer.files)};box.append(drop);host.append(box)}
 const b2d=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(blob)});
 function d2b(u){const i=u.indexOf(',');const bin=atob(u.slice(i+1));const a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return new Blob([a],{type:u.slice(5,i).split(';')[0]})}
+
+/* ---------- Word / Print export (नोट डाउनलोड र प्रिन्ट) ---------- */
+function pscxEsc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function pscxCollect(id,kids){const out=[];let cnt=0;const seen=new Set();
+ const walk=(x,d)=>{const m=N[x];if(!m||seen.has(x)||m.kind==='planner'||m.kind==='diary')return;seen.add(x);cnt++;const lv=Math.min(d+1,6);
+  out.push('<h'+lv+'>'+pscxEsc((m.ic&&!(m.t||'').startsWith(m.ic)?m.ic+' ':'')+(m.t||''))+'</h'+lv+'>');
+  if(m.h)out.push('<div class="pscx-sec">'+m.h+'</div>');
+  if(kids&&m.ch)m.ch.forEach(c=>walk(c,d+1))};
+ walk(id,0);
+ const tp=document.createElement('template');tp.innerHTML=out.join('\n');
+ tp.content.querySelectorAll('a[href^="#"]').forEach(a=>a.removeAttribute('href'));
+ tp.content.querySelectorAll('script,button,input,select,textarea').forEach(e=>e.remove());
+ const box=document.createElement('div');box.append(tp.content);return {html:box.innerHTML,count:cnt}}
+function pscxExport(id,mode){try{const n=N[id];if(!n)return;const hasKids=!!(n.ch&&n.ch.length);let kids=hasKids;
+ if(hasKids&&n.h)kids=confirm('यस शीर्षकभित्रका उप-शीर्षकहरू ('+np(n.ch.length)+' वटा र तिनका भित्रका) पनि समावेश गर्ने?\n\nOK = सबै समावेश गर्ने\nCancel = यो पाना मात्र');
+ const title=(n.t||'नोट').trim();const r=pscxCollect(id,kids);
+ if(mode==='word')pscxWord(title,r.html);else pscxPrint(r.html);
+}catch(e){console.error(e);toast('⚠️ यो काम हुन सकेन: '+(e&&e.message||e))}}
+function pscxWord(title,body){
+ {const tp=document.createElement('template');tp.innerHTML=body;tp.content.querySelectorAll('svg').forEach(e=>e.remove());tp.content.querySelectorAll('table').forEach(t=>t.setAttribute('border','1'));const bx=document.createElement('div');bx.append(tp.content);body=bx.innerHTML}
+ const doc='﻿<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><title>'+pscxEsc(title)+'</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page{size:21cm 29.7cm;margin:2cm}body{font-family:"Nirmala UI","Mangal","Kokila","Noto Sans Devanagari",sans-serif;mso-bidi-font-family:"Nirmala UI";font-size:12pt;line-height:1.5}h1{font-size:20pt}h2{font-size:16pt}h3{font-size:14pt}h4,h5,h6{font-size:12.5pt}table{border-collapse:collapse;margin:6pt 0}td,th{border:1px solid #888;padding:4pt;vertical-align:top}th{background:#eee}blockquote{margin-left:1cm;color:#333}img{max-width:16cm}</style></head><body>'+body+'</body></html>';
+ const name=(title.replace(/[\\/:*?"<>|#%]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)||'नोट')+'.doc';
+ const blob=new Blob([doc],{type:'application/msword'});
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios&&navigator.canShare){try{const f=new File([blob],name,{type:'application/msword'});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title}).catch(()=>{});return}}catch(e){}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+ toast('📥 "'+name+'" डाउनलोड भयो। Downloads बाट Word मा खोल्नुहोस्।')}
+function pscxPrint(body){let pe=document.getElementById('pexp');if(!pe){pe=document.createElement('div');pe.id='pexp';document.body.append(pe)}
+ pe.innerHTML=body;const de=document.documentElement,prevCS=de.style.colorScheme;de.style.colorScheme='light';document.body.classList.add('pexp-on');
+ let done=false;const end=()=>{if(done)return;done=true;document.body.classList.remove('pexp-on');de.style.colorScheme=prevCS;pe.innerHTML='';removeEventListener('afterprint',end)};
+ addEventListener('afterprint',end);setTimeout(()=>{try{window.print()}catch(e){end();toast('⚠️ प्रिन्ट खुलेन')}},80)}
 
 /* ---------- backup / import ---------- */
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
